@@ -42,12 +42,19 @@
 	$$('[data-countdown]').forEach(el => {
 		const end = Date.parse(el.dataset.countdown), out = $('dd', el);
 		const tick = () => {
-			const m = Math.floor((end - Date.now()) / 60000);
-			el.hidden = !(m > 0);
-			if (m > 0) out.textContent = `${Math.floor(m / 1440)}d ${Math.floor(m / 60) % 24}h ${m % 60}m`;
+			const remaining = Math.max(0, end - Date.now());
+			const s = Math.floor(remaining / 1000);
+			el.hidden = !(s > 0);
+			if (s > 0) {
+				const days = Math.floor(s / 86400);
+				const hours = Math.floor(s / 3600) % 24;
+				const minutes = Math.floor(s / 60) % 60;
+				const seconds = s % 60;
+				out.textContent = `${days}d ${hours}h ${minutes}m ${seconds}s`;
+			}
 		};
 		tick();
-		setInterval(tick, 30000);
+		setInterval(tick, 1000);
 	});
 
 	/* Teaser: nothing downloads until play */

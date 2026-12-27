@@ -42,12 +42,19 @@
 	$$('[data-countdown]').forEach(el => {
 		const end = Date.parse(el.dataset.countdown), out = $('dd', el);
 		const tick = () => {
-			const m = Math.floor((end - Date.now()) / 60000);
-			el.hidden = !(m > 0);
-			if (m > 0) out.textContent = `${Math.floor(m / 1440)}d ${Math.floor(m / 60) % 24}h ${m % 60}m`;
+			const remaining = Math.max(0, end - Date.now());
+			const s = Math.floor(remaining / 1000);
+			el.hidden = !(s > 0);
+			if (s > 0) {
+				const days = Math.floor(s / 86400);
+				const hours = Math.floor(s / 3600) % 24;
+				const minutes = Math.floor(s / 60) % 60;
+				const seconds = s % 60;
+				out.textContent = `${days}d ${hours}h ${minutes}m ${seconds}s`;
+			}
 		};
 		tick();
-		setInterval(tick, 30000);
+		setInterval(tick, 1000);
 	});
 
 	/* Teaser: nothing downloads until play */
@@ -87,6 +94,26 @@
 	/* Gallery viewer */
 	$$('[data-lightbox]').forEach(g => {
 		const shots = $$('a', g);
+		if (g.classList.contains('shots')) {
+			const controls = document.createElement('div');
+			controls.className = 'gallery-controls';
+			controls.setAttribute('aria-label', 'Highlights carousel controls');
+			[
+				['Previous highlights', '‹', -1],
+				['Next highlights', '›', 1]
+			].forEach(([label, icon, direction]) => {
+				const button = document.createElement('button');
+				button.type = 'button';
+				button.setAttribute('aria-label', label);
+				button.textContent = icon;
+				button.addEventListener('click', () => g.scrollBy({
+					left: direction * g.clientWidth * .8,
+					behavior: calm ? 'auto' : 'smooth'
+				}));
+				controls.append(button);
+			});
+			g.closest('.gallery').querySelector('.head').append(controls);
+		}
 		let d, at = 0;
 		const show = i => {
 			at = (i + shots.length) % shots.length;
